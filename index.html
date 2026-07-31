@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生家教工作台</title>
+<style>
+/* ========== Reset & Variables ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #dbeafe;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warning: #ea580c;
+  --warning-light: #fff7ed;
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --bg: #f1f5f9;
+  --sidebar-bg: #1e293b;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active: #2563eb;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --transition: 0.2s ease;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ========== Sidebar ========== */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform var(--transition);
+}
+
+.sidebar-header {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.sidebar-header h1 {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.sidebar-header .subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+
+.nav-section { padding: 0 16px; margin-bottom: 8px; }
+
+.nav-section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+  padding: 8px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 2px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: 14px;
+  color: var(--sidebar-text);
+  user-select: none;
+}
+
+.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+
+.nav-item .icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* ========== Main Content ========== */
+.main {
+  flex: 1;
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: #fff;
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.topbar h2 { font-size: 20px; font-weight: 700; }
+
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #15803d; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--bg); }
+.btn-sm { padding: 5px 12px; font-size: 13px; }
+.btn-xs { padding: 3px 8px; font-size: 12px; border-radius: 6px; }
+
+.content { padding: 24px 28px; flex: 1; }
+
+/* ========== Cards ========== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.card-header h3 { font-size: 17px; font-weight: 700; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--primary);
+}
+
+.stat-card.warning { border-left-color: var(--warning); }
+.stat-card.success { border-left-color: var(--success); }
+.stat-card.danger { border-left-color: var(--danger); }
+
+.stat-card .stat-value { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+.stat-card .stat-label { font-size: 13px; color: var(--text-secondary); }
+
+/* ========== Table ========== */
+.table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+thead { background: #f8fafc; }
+
+th {
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+tr:hover { background: #f8fafc; }
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-open { background: var(--primary-light); color: var(--primary); }
+.status-matched { background: var(--success-light); color: var(--success); }
+.status-done { background: #f1f5f9; color: #64748b; }
+
+/* ========== Forms ========== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border var(--transition);
+  background: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+/* ========== Search ========== */
+.search-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-bar input,
+.search-bar select {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.search-bar input { min-width: 200px; flex: 1; }
+.search-bar input:focus,
+.search-bar select:focus { outline: none; border-color: var(--primary); }
+
+/* ========== Modal ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+}
+
+.modal h3 { margin-bottom: 20px; font-size: 18px; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 300;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  animation: slideIn .3s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.toast-success { background: var(--success); }
+.toast-error { background: var(--danger); }
+.toast-info { background: var(--primary); }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ========== Auth Modal ========== */
+.auth-box {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.auth-box .auth-icon { font-size: 48px; margin-bottom: 16px; }
+.auth-box h3 { margin-bottom: 8px; }
+.auth-box p { color: var(--text-secondary); margin-bottom: 20px; font-size: 14px; }
+.auth-box input {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  text-align: center;
+  width: 200px;
+  font-family: inherit;
+}
+.auth-box input:focus { outline: none; border-color: var(--primary); }
+
+/* ========== Hamburger ========== */
+.hamburger {
+  display: none;
+  font-size: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: var(--text);
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 99;
+}
+
+/* ========== Empty State ========== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state .empty-icon { font-size: 64px; margin-bottom: 16px; }
+.empty-state p { font-size: 15px; }
+
+/* ========== Mobile ========== */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar-overlay.show { display: block; }
+
+  .main { margin-left: 0; }
+
+  .hamburger { display: block; }
+
+  .topbar { padding: 12px 16px; }
+  .topbar h2 { font-size: 17px; }
+  .content { padding: 16px; }
+
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+
+  table { font-size: 13px; }
+  th, td { padding: 8px 10px; }
+
+  /* Mobile card mode for tables */
+  .mobile-cards .table-wrapper { display: none; }
+  .mobile-cards .card-list { display: flex; flex-direction: column; gap: 12px; }
+  .mobile-cards .card-list .list-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .mobile-cards .card-list .list-card .lc-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .mobile-cards .card-list .list-card .lc-row:last-child { border-bottom: none; }
+  .mobile-cards .card-list .list-card .lc-label { color: var(--text-secondary); font-size: 13px; }
+  .mobile-cards .card-list .list-card .lc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 769px) {
+  .card-list { display: none; }
+}
+
+/* ========== Admin-only visibility ========== */
+.nav-item.admin-only { display: none; }
+body.is-admin .nav-item.admin-only { display: flex; }
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>📚 家教工作台</h1>
+    <div class="subtitle">大学生家教信息管理平台</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-title">主菜单</div>
+      <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+        <span class="icon">📊</span> 工作台首页
+      </div>
+      <div class="nav-item" data-page="list" onclick="navigateTo('list')">
+        <span class="icon">📋</span> 学员信息列表
+        <span class="badge" id="totalBadge">0</span>
+      </div>
+      <div class="nav-item admin-only" data-page="add" onclick="navigateTo('add')">
+        <span class="icon">➕</span> 发布学员信息
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">工具</div>
+      <div class="nav-item admin-only" data-page="stats" onclick="navigateTo('stats')">
+        <span class="icon">📈</span> 数据统计
+      </div>
+      <div class="nav-item admin-only" data-page="export" onclick="navigateTo('export')">
+        <span class="icon">📤</span> 导出数据
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">其他</div>
+      <div class="nav-item admin-only" data-page="settings" onclick="navigateTo('settings')">
+        <span class="icon">⚙️</span> 管理员设置
+      </div>
+      <div class="nav-item" data-page="about" onclick="navigateTo('about')">
+        <span class="icon">ℹ️</span> 关于平台
+      </div>
+    </nav>
+  </nav>
+
+  <div class="sidebar-footer">© 2026 大学生家教工作台</div>
+</aside>
+
+<!-- Main Content -->
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <h2 id="pageTitle">工作台首页</h2>
+    </div>
+    <div class="topbar-actions">
+      <span style="font-size:13px;color:var(--text-secondary);" id="adminStatus">
+        🔒 普通用户模式
+      </span>
+      <button class="btn btn-outline btn-sm" id="authBtn" onclick="handleAuth()">
+        🔑 管理员登录
+      </button>
+    </div>
+  </header>
+
+  <div class="content" id="contentArea">
+    <!-- Dynamic content rendered here -->
+  </div>
+</div>
+
+<!-- Hidden: Edit Modal -->
+<div id="editModal" class="modal-overlay" style="display:none;">
+  <div class="modal" id="editModalContent"></div>
+</div>
+
+<!-- Hidden: Auth Modal -->
+<div id="authModal" class="modal-overlay" style="display:none;">
+  <div class="modal" style="max-width:400px;" id="authModalContent"></div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<script>
+// ==================== Data Layer ====================
+const STORAGE_KEY = 'tutor_platform_data';
+const SETTINGS_KEY = 'tutor_platform_settings';
+const DEFAULT_PASSWORD = 'admin123';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    return raw ? JSON.parse(raw) : { password: DEFAULT_PASSWORD };
+  } catch { return { password: DEFAULT_PASSWORD }; }
+}
+
+function saveSettings(s) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+}
+
+// Seed demo data if empty
+function seedIfEmpty() {
+  const data = loadData();
+  if (data.length === 0) {
+    const demo = [
+      { id: 'JJ202607001', grade: '初三', gender: '女', subject: '数学', pay: '150元/小时', time: '周六上午 9:00-11:00', address: '浦东新区张江镇', requirements: '985/211在校生，有初中数学家教经验，耐心负责', status: 'open', contact: '138****6789', createdAt: '2026-07-20' },
+      { id: 'JJ202607002', grade: '高一', gender: '男', subject: '物理', pay: '180元/小时', time: '周日下午 14:00-16:00', address: '杨浦区五角场', requirements: '物理专业优先，能辅导高中物理竞赛内容', status: 'open', contact: '139****8901', createdAt: '2026-07-22' },
+      { id: 'JJ202607003', grade: '初二', gender: '女', subject: '英语', pay: '130元/小时', time: '周六下午 15:00-17:00', address: '徐汇区漕河泾', requirements: '英语专业或雅思7.0以上，口语流利', status: 'matched', contact: '137****2345', createdAt: '2026-07-25' },
+      { id: 'JJ202607004', grade: '高三', gender: '男', subject: '数学', pay: '200元/小时', time: '周一至周五晚上 19:00-21:00', address: '闵行区莘庄', requirements: '有高三数学辅导经验，熟悉上海高考考点', status: 'open', contact: '136****4567', createdAt: '2026-07-28' },
+      { id: 'JJ202607005', grade: '小学五年级', gender: '女', subject: '全科', pay: '100元/小时', time: '周六日 10:00-12:00', address: '静安区南京西路', requirements: '细心有耐心，能辅导小学生全科作业', status: 'done', contact: '135****7890', createdAt: '2026-07-15' },
+    ];
+    saveData(demo);
+    return demo;
+  }
+  return data;
+}
+
+let appData = seedIfEmpty();
+let isAdmin = false;
+let currentPage = 'dashboard';
+let nextId = (() => {
+  const max = appData.reduce((m, d) => {
+    const n = parseInt(d.id.replace(/\D/g, '')) || 0;
+    return Math.max(m, n);
+  }, 0);
+  return max + 1;
+})();
+
+function peekNextId() {
+  return 'JJ' + String(nextId).padStart(6, '0');
+}
+
+function generateOrderId() {
+  const id = peekNextId();
+  nextId++;
+  return id;
+}
+
+// ==================== Auth ====================
+function verifyPassword(pwd) {
+  return pwd === loadSettings().password;
+}
+
+function handleAuth() {
+  if (isAdmin) { logout(); return; }
+  showAuthModal();
+}
+
+function logout() {
+  isAdmin = false;
+  updateAuthUI();
+  showToast('已退出管理员模式', 'info');
+  if (currentPage === 'add') navigateTo('dashboard');
+  render();
+}
+
+function updateAuthUI() {
+  document.getElementById('adminStatus').innerHTML = isAdmin
+    ? '🛡️ 管理员模式'
+    : '🔒 普通用户模式';
+  document.getElementById('authBtn').innerHTML = isAdmin
+    ? '🔓 退出登录'
+    : '🔑 管理员登录';
+  document.getElementById('authBtn').className = isAdmin
+    ? 'btn btn-danger btn-sm'
+    : 'btn btn-outline btn-sm';
+  document.body.classList.toggle('is-admin', isAdmin);
+}
+
+function showAuthModal() {
+  document.getElementById('authModal').style.display = 'flex';
+  document.getElementById('authModalContent').innerHTML = `
+    <div class="auth-box">
+      <div class="auth-icon">🔐</div>
+      <h3>管理员登录</h3>
+      <p>请输入管理员密码以进入管理模式</p>
+      <input type="password" id="authPassword" placeholder="请输入密码"
+        onkeydown="if(event.key==='Enter')doLogin()" autofocus>
+      <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;">
+        <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+        <button class="btn btn-outline" onclick="closeAuthModal()">取 消</button>
+      </div>
+      <p id="authError" style="color:var(--danger);margin-top:12px;font-size:13px;display:none;"></p>
+    </div>
+  `;
+  setTimeout(() => document.getElementById('authPassword')?.focus(), 100);
+}
+
+function closeAuthModal() {
+  document.getElementById('authModal').style.display = 'none';
+}
+
+function doLogin() {
+  const pwd = document.getElementById('authPassword').value;
+  if (verifyPassword(pwd)) {
+    isAdmin = true;
+    updateAuthUI();
+    closeAuthModal();
+    showToast('管理员登录成功！现在可以发布和修改信息', 'success');
+    render();
+  } else {
+    const err = document.getElementById('authError');
+    err.textContent = '密码错误，请重试';
+    err.style.display = 'block';
+  }
+}
+
+// ==================== Navigation ====================
+function navigateTo(page) {
+  // Redirect non-admin away from admin-only pages
+  const adminPages = ['add', 'stats', 'export', 'settings'];
+  if (!isAdmin && adminPages.includes(page)) {
+    showToast('需要管理员权限才能访问此页面', 'error');
+    page = 'dashboard';
+  }
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navItem = document.querySelector(`[data-page="${page}"]`);
+  if (navItem) navItem.classList.add('active');
+  updatePageTitle();
+  render();
+  // Close sidebar on mobile
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+function updatePageTitle() {
+  const titles = {
+    dashboard: '工作台首页',
+    list: '学员信息列表',
+    add: '发布学员信息',
+    stats: '数据统计',
+    export: '导出数据',
+    settings: '管理员设置',
+    about: '关于平台'
+  };
+  document.getElementById('pageTitle').textContent = titles[currentPage] || '';
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ==================== Toast ====================
+function showToast(msg, type) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 3000);
+}
+
+// ==================== Render ====================
+function render() {
+  updateBadges();
+  const area = document.getElementById('contentArea');
+  switch (currentPage) {
+    case 'dashboard': area.innerHTML = renderDashboard(); break;
+    case 'list': area.innerHTML = renderList(); break;
+    case 'add': area.innerHTML = renderAddForm(); break;
+    case 'stats': area.innerHTML = renderStats(); break;
+    case 'export': area.innerHTML = renderExport(); break;
+    case 'settings': area.innerHTML = renderSettings(); break;
+    case 'about': area.innerHTML = renderAbout(); break;
+    default: area.innerHTML = renderDashboard();
+  }
+}
+
+function updateBadges() {
+  const openCount = appData.filter(d => d.status === 'open').length;
+  document.getElementById('totalBadge').textContent = appData.length;
+}
+
+// ==================== Dashboard ====================
+function renderDashboard() {
+  const total = appData.length;
+  const open = appData.filter(d => d.status === 'open').length;
+  const matched = appData.filter(d => d.status === 'matched').length;
+  const done = appData.filter(d => d.status === 'done').length;
+
+  const recent = [...appData].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
+
+  return `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">${total}</div>
+        <div class="stat-label">📋 学员信息总数</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-value">${open}</div>
+        <div class="stat-label">🔍 招募中</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-value">${matched}</div>
+        <div class="stat-label">✅ 已匹配</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-value">${done}</div>
+        <div class="stat-label">📦 已完成</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>📌 最近发布的学员信息</h3>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('list')">查看全部 →</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>单号</th>
+              <th>年级</th>
+              <th>性别</th>
+              <th>科目</th>
+              <th>课酬</th>
+              <th>时间</th>
+              <th>地址</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recent.length === 0 ? '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-secondary);">暂无数据</td></tr>' : ''}
+            ${recent.map(d => `
+              <tr>
+                <td><strong>${d.id}</strong></td>
+                <td>${d.grade}</td>
+                <td>${d.gender}</td>
+                <td>${d.subject}</td>
+                <td>${d.pay}</td>
+                <td>${d.time}</td>
+                <td>${d.address}</td>
+                <td>${statusBadge(d.status)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>💡 使用指引</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+        <div style="padding:16px;background:var(--primary-light);border-radius:8px;">
+          <strong>🔍 普通用户</strong>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">可以浏览和搜索所有学员信息，筛选合适的家教机会，但不能修改任何内容。</p>
+        </div>
+        <div style="padding:16px;background:var(--success-light);border-radius:8px;">
+          <strong>🛡️ 管理员</strong>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">登录后可发布、编辑和删除学员信息，管理所有数据，导出报表。</p>
+        </div>
+        <div style="padding:16px;background:var(--warning-light);border-radius:8px;">
+          <strong>📱 多端适配</strong>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">同时支持电脑端和手机端访问，手机端点击左上角菜单按钮展开导航。</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== List ====================
+let listFilter = { search: '', grade: '', subject: '', status: '' };
+
+function renderList() {
+  const filtered = appData.filter(d => {
+    if (listFilter.search) {
+      const s = listFilter.search.toLowerCase();
+      const match = [d.id, d.grade, d.subject, d.address, d.requirements].some(v => v.toLowerCase().includes(s));
+      if (!match) return false;
+    }
+    if (listFilter.grade && d.grade !== listFilter.grade) return false;
+    if (listFilter.subject && d.subject !== listFilter.subject) return false;
+    if (listFilter.status && d.status !== listFilter.status) return false;
+    return true;
+  });
+
+  const grades = [...new Set(appData.map(d => d.grade))];
+  const subjects = [...new Set(appData.map(d => d.subject))];
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 学员信息列表（共 ${filtered.length} 条）</h3>
+        <div class="search-bar">
+          <input type="text" placeholder="🔍 搜索单号/年级/科目/地址..." value="${escHtml(listFilter.search)}"
+            oninput="listFilter.search=this.value;renderListInPlace()">
+          <select onchange="listFilter.grade=this.value;renderListInPlace()">
+            <option value="">全部年级</option>
+            ${grades.map(g => `<option value="${escHtml(g)}" ${listFilter.grade===g?'selected':''}>${g}</option>`).join('')}
+          </select>
+          <select onchange="listFilter.subject=this.value;renderListInPlace()">
+            <option value="">全部科目</option>
+            ${subjects.map(s => `<option value="${escHtml(s)}" ${listFilter.subject===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <select onchange="listFilter.status=this.value;renderListInPlace()">
+            <option value="">全部状态</option>
+            <option value="open" ${listFilter.status==='open'?'selected':''}>招募中</option>
+            <option value="matched" ${listFilter.status==='matched'?'selected':''}>已匹配</option>
+            <option value="done" ${listFilter.status==='done'?'selected':''}>已完成</option>
+          </select>
+          ${filtered.length < appData.length ? `<button class="btn btn-outline btn-sm" onclick="listFilter={search:'',grade:'',subject:'',status:''};render()">清除筛选</button>` : ''}
+        </div>
+      </div>
+
+      <div id="listResults">
+        ${renderListResults(filtered)}
+      </div>
+    </div>
+  `;
+}
+
+function renderListInPlace() {
+  const target = document.getElementById('listResults');
+  if (!target) return;
+  const filtered = appData.filter(d => {
+    if (listFilter.search) {
+      const s = listFilter.search.toLowerCase();
+      const match = [d.id, d.grade, d.subject, d.address, d.requirements].some(v => v.toLowerCase().includes(s));
+      if (!match) return false;
+    }
+    if (listFilter.grade && d.grade !== listFilter.grade) return false;
+    if (listFilter.subject && d.subject !== listFilter.subject) return false;
+    if (listFilter.status && d.status !== listFilter.status) return false;
+    return true;
+  });
+  target.innerHTML = renderListResults(filtered);
+
+  // Update the count in header
+  const header = document.querySelector('.card-header h3');
+  if (header) header.textContent = '📋 学员信息列表（共 ' + filtered.length + ' 条）';
+
+  // Update clear filter button visibility
+  const btn = document.querySelector('.search-bar .btn-outline');
+  const hasFilter = listFilter.search || listFilter.grade || listFilter.subject || listFilter.status;
+  if (hasFilter && !btn) {
+    const bar = document.querySelector('.search-bar');
+    if (bar) bar.insertAdjacentHTML('beforeend', '<button class="btn btn-outline btn-sm" onclick="listFilter={search:\'\',grade:\'\',subject:\'\',status:\'\'};render()">清除筛选</button>');
+  } else if (!hasFilter && btn) {
+    btn.remove();
+  }
+}
+
+function renderListResults(filtered) {
+  return `
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>单号</th>
+            <th>年级</th>
+            <th>性别</th>
+            <th>科目</th>
+            <th>课酬</th>
+            <th>时间</th>
+            <th>地址</th>
+            <th>对教员要求</th>
+            <th>状态</th>
+            ${isAdmin ? '<th>操作</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.length === 0 ? `<tr><td colspan="${isAdmin?'10':'9'}" style="text-align:center;padding:40px;color:var(--text-secondary);">没有找到匹配的学员信息</td></tr>` : ''}
+          ${filtered.map(d => `
+            <tr>
+              <td><strong>${d.id}</strong></td>
+              <td>${d.grade}</td>
+              <td>${d.gender}</td>
+              <td>${d.subject}</td>
+              <td>${d.pay}</td>
+              <td>${d.time}</td>
+              <td>${d.address}</td>
+              <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(d.requirements)}">${d.requirements}</td>
+              <td>${statusBadge(d.status)}</td>
+              ${isAdmin ? `
+              <td>
+                <button class="btn btn-primary btn-xs" onclick="showEditModal('${d.id}')">编辑</button>
+                <button class="btn btn-danger btn-xs" onclick="deleteItem('${d.id}')">删除</button>
+              </td>` : ''}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-list">
+      ${filtered.map(d => `
+        <div class="list-card">
+          <div class="lc-row"><span class="lc-label">单号</span><strong>${d.id}</strong></div>
+          <div class="lc-row"><span class="lc-label">年级</span>${d.grade} | ${d.gender}</div>
+          <div class="lc-row"><span class="lc-label">科目</span>${d.subject}</div>
+          <div class="lc-row"><span class="lc-label">课酬</span>${d.pay}</div>
+          <div class="lc-row"><span class="lc-label">时间</span>${d.time}</div>
+          <div class="lc-row"><span class="lc-label">地址</span>${d.address}</div>
+          <div class="lc-row"><span class="lc-label">要求</span>${d.requirements}</div>
+          <div class="lc-row"><span class="lc-label">状态</span>${statusBadge(d.status)}</div>
+          ${isAdmin ? `
+          <div class="lc-actions">
+            <button class="btn btn-primary btn-xs" onclick="showEditModal('${d.id}')">编辑</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteItem('${d.id}')">删除</button>
+          </div>` : ''}
+        </div>
+      `).join('')}
+      ${filtered.length === 0 ? '<div class="empty-state"><div class="empty-icon">📭</div><p>没有找到匹配的学员信息</p></div>' : ''}
+    </div>
+  `;
+}
+
+function statusBadge(status) {
+  switch (status) {
+    case 'open': return '<span class="status-badge status-open">招募中</span>';
+    case 'matched': return '<span class="status-badge status-matched">已匹配</span>';
+    case 'done': return '<span class="status-badge status-done">已完成</span>';
+    default: return '';
+  }
+}
+
+// ==================== Add Form ====================
+function renderAddForm() {
+  if (!isAdmin) {
+    return `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-icon">🔒</div>
+          <h3>需要管理员权限</h3>
+          <p style="margin-top:8px;">发布学员信息需要管理员登录后才能操作</p>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="handleAuth()">🔑 管理员登录</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header"><h3>➕ 发布新学员信息</h3></div>
+      <form id="addForm" onsubmit="submitAddForm(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>单号（自动生成）</label>
+            <input type="text" value="${peekNextId()}" disabled style="background:#f8fafc;">
+          </div>
+          <div class="form-group">
+            <label>学员年级 *</label>
+            <select name="grade" required>
+              <option value="">请选择年级</option>
+              <option>小学一年级</option><option>小学二年级</option><option>小学三年级</option>
+              <option>小学四年级</option><option>小学五年级</option><option>小学六年级</option>
+              <option>初一</option><option>初二</option><option>初三</option>
+              <option>高一</option><option>高二</option><option>高三</option>
+              <option>大学</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>学员性别 *</label>
+            <select name="gender" required>
+              <option value="">请选择</option>
+              <option>男</option><option>女</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>科目 *</label>
+            <select name="subject" required>
+              <option value="">请选择科目</option>
+              <option>语文</option><option>数学</option><option>英语</option>
+              <option>物理</option><option>化学</option><option>生物</option>
+              <option>历史</option><option>地理</option><option>政治</option>
+              <option>全科</option><option>其他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>课酬 *</label>
+            <input type="text" name="pay" placeholder="例如：150元/小时" required>
+          </div>
+          <div class="form-group">
+            <label>上课时间 *</label>
+            <input type="text" name="time" placeholder="例如：周六上午 9:00-11:00" required>
+          </div>
+          <div class="form-group">
+            <label>上课地址 *</label>
+            <input type="text" name="address" placeholder="例如：浦东新区张江镇XX小区" required>
+          </div>
+          <div class="form-group">
+            <label>联系方式</label>
+            <input type="text" name="contact" placeholder="家长联系电话（选填）">
+          </div>
+          <div class="form-group">
+            <label>状态</label>
+            <select name="status">
+              <option value="open">招募中</option>
+              <option value="matched">已匹配</option>
+              <option value="done">已完成</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>对教员要求 *</label>
+            <textarea name="requirements" placeholder="描述对家教老师的具体要求，如：学历要求、经验要求、性格要求等" required></textarea>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:10px;">
+          <button type="submit" class="btn btn-primary">✅ 发布信息</button>
+          <button type="reset" class="btn btn-outline">🔄 重置表单</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+function submitAddForm(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    id: generateOrderId(),
+    grade: form.grade.value,
+    gender: form.gender.value,
+    subject: form.subject.value,
+    pay: form.pay.value,
+    time: form.time.value,
+    address: form.address.value,
+    contact: form.contact.value || '未提供',
+    requirements: form.requirements.value,
+    status: form.status.value,
+    createdAt: new Date().toISOString().split('T')[0]
+  };
+  appData.unshift(data);
+  saveData(appData);
+  showToast('学员信息发布成功！', 'success');
+  form.reset();
+  // Update the disabled order id input
+  form.querySelector('input[disabled]').value = peekNextId();
+  updateBadges();
+}
+
+// ==================== Edit Modal ====================
+function showEditModal(id) {
+  if (!isAdmin) return showToast('需要管理员权限', 'error');
+  const item = appData.find(d => d.id === id);
+  if (!item) return;
+
+  document.getElementById('editModal').style.display = 'flex';
+  document.getElementById('editModalContent').innerHTML = `
+    <h3>✏️ 编辑学员信息 - ${item.id}</h3>
+    <form id="editForm" onsubmit="submitEditForm(event, '${item.id}')">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>学员年级</label>
+          <select name="grade">
+            ${['小学一年级','小学二年级','小学三年级','小学四年级','小学五年级','小学六年级','初一','初二','初三','高一','高二','高三','大学'].map(g => `<option value="${g}" ${item.grade===g?'selected':''}>${g}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>学员性别</label>
+          <select name="gender">
+            <option value="男" ${item.gender==='男'?'selected':''}>男</option>
+            <option value="女" ${item.gender==='女'?'selected':''}>女</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>科目</label>
+          <select name="subject">
+            ${['语文','数学','英语','物理','化学','生物','历史','地理','政治','全科','其他'].map(s => `<option value="${s}" ${item.subject===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>课酬</label>
+          <input type="text" name="pay" value="${escHtml(item.pay)}">
+        </div>
+        <div class="form-group">
+          <label>上课时间</label>
+          <input type="text" name="time" value="${escHtml(item.time)}">
+        </div>
+        <div class="form-group">
+          <label>上课地址</label>
+          <input type="text" name="address" value="${escHtml(item.address)}">
+        </div>
+        <div class="form-group">
+          <label>联系方式</label>
+          <input type="text" name="contact" value="${escHtml(item.contact || '')}">
+        </div>
+        <div class="form-group">
+          <label>状态</label>
+          <select name="status">
+            <option value="open" ${item.status==='open'?'selected':''}>招募中</option>
+            <option value="matched" ${item.status==='matched'?'selected':''}>已匹配</option>
+            <option value="done" ${item.status==='done'?'selected':''}>已完成</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>对教员要求</label>
+          <textarea name="requirements">${escHtml(item.requirements)}</textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()">取消</button>
+        <button type="submit" class="btn btn-primary">💾 保存修改</button>
+      </div>
+    </form>
+  `;
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').style.display = 'none';
+}
+
+function submitEditForm(e, id) {
+  e.preventDefault();
+  const form = e.target;
+  const idx = appData.findIndex(d => d.id === id);
+  if (idx === -1) return;
+  appData[idx] = {
+    ...appData[idx],
+    grade: form.grade.value,
+    gender: form.gender.value,
+    subject: form.subject.value,
+    pay: form.pay.value,
+    time: form.time.value,
+    address: form.address.value,
+    contact: form.contact.value,
+    requirements: form.requirements.value,
+    status: form.status.value,
+  };
+  saveData(appData);
+  closeEditModal();
+  showToast('学员信息修改成功！', 'success');
+  render();
+}
+
+function deleteItem(id) {
+  if (!isAdmin) return showToast('需要管理员权限', 'error');
+  if (!confirm('确定要删除该学员信息吗？此操作不可恢复！')) return;
+  appData = appData.filter(d => d.id !== id);
+  saveData(appData);
+  showToast('学员信息已删除', 'success');
+  render();
+}
+
+// ==================== Stats ====================
+function renderStats() {
+  const total = appData.length;
+  const open = appData.filter(d => d.status === 'open').length;
+  const matched = appData.filter(d => d.status === 'matched').length;
+  const done = appData.filter(d => d.status === 'done').length;
+
+  // Subject distribution
+  const subjectCount = {};
+  appData.forEach(d => { subjectCount[d.subject] = (subjectCount[d.subject] || 0) + 1; });
+  const subjectRows = Object.entries(subjectCount).sort((a, b) => b[1] - a[1]);
+
+  // Grade distribution
+  const gradeCount = {};
+  appData.forEach(d => { gradeCount[d.grade] = (gradeCount[d.grade] || 0) + 1; });
+  const gradeRows = Object.entries(gradeCount).sort((a, b) => {
+    const order = ['小学','初一','初二','初三','高一','高二','高三'];
+    const ai = order.findIndex(o => a[0].startsWith(o));
+    const bi = order.findIndex(o => b[0].startsWith(o));
+    return ai - bi;
+  });
+
+  const topPay = [...appData].sort((a, b) => {
+    const na = parseInt(a.pay) || 0;
+    const nb = parseInt(b.pay) || 0;
+    return nb - na;
+  }).slice(0, 5);
+
+  return `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">📋 信息总数</div></div>
+      <div class="stat-card warning"><div class="stat-value">${open}</div><div class="stat-label">🔍 招募中</div></div>
+      <div class="stat-card success"><div class="stat-value">${matched}</div><div class="stat-label">✅ 已匹配</div></div>
+      <div class="stat-card danger"><div class="stat-value">${done}</div><div class="stat-label">📦 已完成</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+      <div class="card">
+        <h3>📚 科目分布</h3>
+        <div class="table-wrapper" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>科目</th><th>数量</th></tr></thead>
+            <tbody>
+              ${subjectRows.map(([k,v]) => `<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎓 年级分布</h3>
+        <div class="table-wrapper" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>年级</th><th>数量</th></tr></thead>
+            <tbody>
+              ${gradeRows.map(([k,v]) => `<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💰 课酬排行（TOP5）</h3>
+        <div class="table-wrapper" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>单号</th><th>科目</th><th>课酬</th></tr></thead>
+            <tbody>
+              ${topPay.map(d => `<tr><td>${d.id}</td><td>${d.subject}</td><td><strong>${d.pay}</strong></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 状态占比</h3>
+        <div style="margin-top:12px;">
+          ${total > 0 ? `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>招募中</span><span>${Math.round(open/total*100)}%</span></div>
+              <div style="background:#e2e8f0;border-radius:4px;height:8px;overflow:hidden;">
+                <div style="background:var(--primary);height:100%;width:${open/total*100}%;border-radius:4px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>已匹配</span><span>${Math.round(matched/total*100)}%</span></div>
+              <div style="background:#e2e8f0;border-radius:4px;height:8px;overflow:hidden;">
+                <div style="background:var(--success);height:100%;width:${matched/total*100}%;border-radius:4px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>已完成</span><span>${Math.round(done/total*100)}%</span></div>
+              <div style="background:#e2e8f0;border-radius:4px;height:8px;overflow:hidden;">
+                <div style="background:var(--text-secondary);height:100%;width:${done/total*100}%;border-radius:4px;"></div>
+              </div>
+            </div>
+          ` : '<p style="color:var(--text-secondary);text-align:center;">暂无数据</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== Export ====================
+function renderExport() {
+  return `
+    <div class="card">
+      <div class="card-header"><h3>📤 导出数据</h3></div>
+      <p style="color:var(--text-secondary);margin-bottom:20px;">将学员信息导出为不同格式，方便打印或分享</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+        <div style="padding:24px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);text-align:center;">
+          <div style="font-size:40px;margin-bottom:12px;">📄</div>
+          <h4>导出为文本</h4>
+          <p style="font-size:13px;color:var(--text-secondary);margin:8px 0;">纯文本格式，可复制粘贴</p>
+          <button class="btn btn-primary btn-sm" onclick="exportAsText()">导出文本</button>
+        </div>
+
+        <div style="padding:24px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);text-align:center;">
+          <div style="font-size:40px;margin-bottom:12px;">📋</div>
+          <h4>复制到剪贴板</h4>
+          <p style="font-size:13px;color:var(--text-secondary);margin:8px 0;">复制表格数据，可直接粘贴到Excel</p>
+          <button class="btn btn-primary btn-sm" onclick="exportToClipboard()">复制数据</button>
+        </div>
+
+        <div style="padding:24px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);text-align:center;">
+          <div style="font-size:40px;margin-bottom:12px;">🧹</div>
+          <h4>清空所有数据</h4>
+          <p style="font-size:13px;color:var(--text-secondary);margin:8px 0;">删除所有学员信息（需管理员权限）</p>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()">清空数据</button>
+        </div>
+      </div>
+
+      <div id="exportPreview" style="margin-top:20px;"></div>
+    </div>
+  `;
+}
+
+function exportAsText() {
+  let text = '===== 学员信息列表 =====\n\n';
+  appData.forEach((d, i) => {
+    text += `【${i + 1}】${d.id}\n`;
+    text += `  年级：${d.grade} | 性别：${d.gender}\n`;
+    text += `  科目：${d.subject} | 课酬：${d.pay}\n`;
+    text += `  时间：${d.time}\n`;
+    text += `  地址：${d.address}\n`;
+    text += `  要求：${d.requirements}\n`;
+    text += `  状态：${d.status==='open'?'招募中':d.status==='matched'?'已匹配':'已完成'}\n`;
+    text += '\n';
+  });
+  text += `\n导出时间：${new Date().toLocaleString()}\n`;
+  text += `总计：${appData.length} 条记录\n`;
+
+  const preview = document.getElementById('exportPreview');
+  preview.innerHTML = `
+    <div class="card">
+      <h3>导出预览</h3>
+      <pre style="background:#f8fafc;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;max-height:400px;overflow-y:auto;margin-top:12px;">${escHtml(text)}</pre>
+    </div>
+  `;
+  showToast('导出成功！可复制上方文本', 'success');
+}
+
+function exportToClipboard() {
+  let csv = '单号\t年级\t性别\t科目\t课酬\t时间\t地址\t要求\t状态\n';
+  appData.forEach(d => {
+    csv += `${d.id}\t${d.grade}\t${d.gender}\t${d.subject}\t${d.pay}\t${d.time}\t${d.address}\t${d.requirements}\t${d.status==='open'?'招募中':d.status==='matched'?'已匹配':'已完成'}\n`;
+  });
+
+  navigator.clipboard.writeText(csv).then(() => {
+    showToast('已复制到剪贴板，可直接粘贴到Excel！', 'success');
+  }).catch(() => {
+    showToast('复制失败，请尝试手动复制', 'error');
+  });
+}
+
+function clearAllData() {
+  if (!isAdmin) return showToast('需要管理员权限', 'error');
+  if (!confirm('确定要清空所有数据吗？此操作不可恢复！')) return;
+  if (!confirm('再次确认：清空所有学员信息？')) return;
+  appData = [];
+  saveData(appData);
+  showToast('所有数据已清空', 'success');
+  render();
+}
+
+// ==================== Settings ====================
+function renderSettings() {
+  const settings = loadSettings();
+  return `
+    <div class="card">
+      <div class="card-header"><h3>⚙️ 管理员设置</h3></div>
+      ${!isAdmin ? '<p style="color:var(--text-secondary);margin-bottom:16px;">⚠️ 需要管理员登录后才能修改设置</p>' : ''}
+
+      <div style="max-width:500px;">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>修改管理员密码</label>
+          <input type="password" id="newPassword" placeholder="输入新密码" ${!isAdmin?'disabled':''}>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>确认新密码</label>
+          <input type="password" id="confirmPassword" placeholder="再次输入新密码" ${!isAdmin?'disabled':''}>
+        </div>
+        <button class="btn btn-primary" onclick="changePassword()" ${!isAdmin?'disabled':''}>💾 保存密码</button>
+      </div>
+
+      <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+
+      <div style="max-width:500px;">
+        <h4 style="margin-bottom:12px;">📊 数据管理</h4>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+          当前共有 <strong>${appData.length}</strong> 条学员信息记录
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="seedDemoData()" ${!isAdmin?'disabled':''}>📥 重新生成演示数据</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()" ${!isAdmin?'disabled':''}>🗑️ 清空所有数据</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changePassword() {
+  if (!isAdmin) return showToast('需要管理员权限', 'error');
+  const np = document.getElementById('newPassword').value;
+  const cp = document.getElementById('confirmPassword').value;
+  if (!np) return showToast('请输入新密码', 'error');
+  if (np.length < 3) return showToast('密码至少3位', 'error');
+  if (np !== cp) return showToast('两次密码输入不一致', 'error');
+  const settings = loadSettings();
+  settings.password = np;
+  saveSettings(settings);
+  showToast('管理员密码修改成功！', 'success');
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmPassword').value = '';
+}
+
+function seedDemoData() {
+  if (!isAdmin) return showToast('需要管理员权限', 'error');
+  if (!confirm('将清除现有数据并重新生成演示数据，确定？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  appData = [];
+  nextId = 1;
+  appData = seedIfEmpty();
+  showToast('演示数据已重新生成！', 'success');
+  render();
+}
+
+// ==================== About ====================
+function renderAbout() {
+  return `
+    <div class="card">
+      <div class="card-header"><h3>ℹ️ 关于平台</h3></div>
+      <div style="max-width:700px;">
+        <h4 style="margin-bottom:8px;">📚 大学生家教工作台</h4>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">版本 1.0 | 更新于 2026年7月</p>
+
+        <div style="margin-bottom:20px;">
+          <h5 style="margin-bottom:8px;">平台简介</h5>
+          <p style="color:var(--text-secondary);line-height:2;font-size:14px;">
+            大学生家教工作台是一个连接大学生家教老师与有家教需求的学员的信息平台。
+            本平台由家教中介运营，发布真实可靠的学员信息，帮助大学生找到合适的家教机会。
+          </p>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <h5 style="margin-bottom:8px;">使用须知</h5>
+          <ul style="padding-left:20px;color:var(--text-secondary);line-height:2;font-size:14px;">
+            <li>您可以浏览和搜索所有学员信息，筛选合适的家教机会</li>
+            <li>支持电脑端和手机端访问，方便随时随地查看</li>
+            <li>手机端点击左上角 ☰ 按钮展开导航菜单</li>
+            <li>如需报名或了解更多详情，请联系平台管理员</li>
+          </ul>
+        </div>
+
+        ${isAdmin ? `
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);">
+        <div style="margin-bottom:20px;">
+          <h5 style="margin-bottom:8px;">🛡️ 功能说明（管理员可见）</h5>
+          <ul style="padding-left:20px;color:var(--text-secondary);line-height:2;font-size:14px;">
+            <li><strong>学员信息管理</strong>：记录学员年级、性别、科目、课酬、时间、地址等信息</li>
+            <li><strong>状态跟踪</strong>：每条信息可标记为"招募中"、"已匹配"或"已完成"</li>
+            <li><strong>权限控制</strong>：普通用户只能查看，管理员可以发布、编辑和删除信息</li>
+            <li><strong>搜索筛选</strong>：支持按年级、科目、状态等条件快速查找</li>
+            <li><strong>数据统计</strong>：查看科目分布、年级分布、课酬排行等</li>
+            <li><strong>数据导出</strong>：支持导出为文本或复制到Excel</li>
+          </ul>
+        </div>
+        <div style="margin-bottom:20px;">
+          <h5 style="margin-bottom:8px;">🛡️ 使用说明（管理员可见）</h5>
+          <ul style="padding-left:20px;color:var(--text-secondary);line-height:2;font-size:14px;">
+            <li>默认管理员密码：<code>admin123</code>（请在设置中修改）</li>
+            <li>所有数据保存在浏览器本地存储中</li>
+          </ul>
+        </div>
+        ` : ''}
+
+        <div style="padding:16px;background:var(--primary-light);border-radius:8px;">
+          <strong>💡 提示</strong>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+            数据存储在浏览器的本地存储中，清除浏览器数据会导致数据丢失。管理员可定期使用导出功能备份重要数据。
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== Helpers ====================
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ==================== Init ====================
+function init() {
+  updateAuthUI();
+  updateBadges();
+  render();
+
+  // Close modals on overlay click
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+  });
+  document.getElementById('authModal').addEventListener('click', function(e) {
+    if (e.target === this) closeAuthModal();
+  });
+
+  // Close modals on Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeEditModal();
+      closeAuthModal();
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
