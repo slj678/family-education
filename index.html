@@ -476,6 +476,22 @@ tr:hover { background: #f8fafc; }
 .nav-item.admin-only { display: none; }
 body.is-admin .nav-item.admin-only { display: flex; }
 
+/* ========== Copy protection for non-admin ========== */
+body:not(.is-admin) {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+body:not(.is-admin) input,
+body:not(.is-admin) textarea,
+body:not(.is-admin) select {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
 /* ========== Scrollbar ========== */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -1571,6 +1587,30 @@ function init() {
       closeEditModal();
       closeAuthModal();
     }
+    // Block copy/view-source/devtools shortcuts for non-admin
+    if (!isAdmin) {
+      const blocked = (
+        (e.ctrlKey && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U' || e.key === 's' || e.key === 'S' || e.key === 'p' || e.key === 'P' || e.key === 'a' || e.key === 'A')) ||
+        (e.key === 'F12') ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))
+      );
+      if (blocked) { e.preventDefault(); e.stopPropagation(); return false; }
+    }
+  });
+
+  // Block right-click for non-admin
+  document.addEventListener('contextmenu', function(e) {
+    if (!isAdmin) { e.preventDefault(); return false; }
+  });
+
+  // Block copy event for non-admin
+  document.addEventListener('copy', function(e) {
+    if (!isAdmin) { e.preventDefault(); e.clipboardData.setData('text/plain', ''); return false; }
+  });
+
+  // Block drag for non-admin
+  document.addEventListener('dragstart', function(e) {
+    if (!isAdmin) { e.preventDefault(); return false; }
   });
 }
 
