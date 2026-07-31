@@ -482,6 +482,8 @@ body:not(.is-admin) {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 body:not(.is-admin) input,
 body:not(.is-admin) textarea,
@@ -490,6 +492,7 @@ body:not(.is-admin) select {
   -moz-user-select: text;
   -ms-user-select: text;
   user-select: text;
+  -webkit-touch-callout: default;
 }
 
 /* ========== Scrollbar ========== */
@@ -1606,6 +1609,22 @@ function init() {
   // Block copy event for non-admin
   document.addEventListener('copy', function(e) {
     if (!isAdmin) { e.preventDefault(); e.clipboardData.setData('text/plain', ''); return false; }
+  });
+
+  // Block cut event for non-admin
+  document.addEventListener('cut', function(e) {
+    if (!isAdmin) { e.preventDefault(); return false; }
+  });
+
+  // Block text selection start for non-admin (mobile long-press)
+  document.addEventListener('selectstart', function(e) {
+    if (!isAdmin) {
+      var tag = e.target.tagName.toLowerCase();
+      if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+        e.preventDefault();
+        return false;
+      }
+    }
   });
 
   // Block drag for non-admin
